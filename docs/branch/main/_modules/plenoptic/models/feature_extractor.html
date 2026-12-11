@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>plenoptic.models.feature_extractor &#8212; plenoptic 2.1.3.dev26 documentation</title>
+    <title>plenoptic.models.feature_extractor &#8212; plenoptic 2.1.3.dev32 documentation</title>
   
   
   
@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=9377d621"></script>
+    <script src="../../../_static/documentation_options.js?v=0bc91cc2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -142,8 +142,8 @@
       
     
     
-    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev26 documentation - Home"/>
-    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev26 documentation - Home"/>
+    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev32 documentation - Home"/>
+    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev32 documentation - Home"/>
   
   
 </a></div>
@@ -594,36 +594,36 @@
 <span class="sd">    :ref:`Using Deep Neural Networks with plenoptic &lt;deep_nets&gt;` in the documentation.</span>
 
 <span class="sd">    .. plot::</span>
-<span class="sd">       :context: reset</span>
+<span class="sd">      :context: reset</span>
 
-<span class="sd">       &gt;&gt;&gt; import plenoptic as po</span>
-<span class="sd">       &gt;&gt;&gt; import torchvision</span>
-<span class="sd">       &gt;&gt;&gt; weights = torchvision.models.ResNet50_Weights.IMAGENET1K_V1</span>
-<span class="sd">       &gt;&gt;&gt; # Many deep nets, including ResNet50, have different behavior in training</span>
-<span class="sd">       &gt;&gt;&gt; # and evaluation mode; we want evaluation behavior. See Notes for details.</span>
-<span class="sd">       &gt;&gt;&gt; tv_model = torchvision.models.resnet50(weights=weights).eval()</span>
-<span class="sd">       &gt;&gt;&gt; # This model&#39;s transform consists of resizing, cropping, and normalizing.</span>
-<span class="sd">       &gt;&gt;&gt; # We recommend only including the normalizing in the transform.</span>
-<span class="sd">       &gt;&gt;&gt; tv_transform = weights.transforms()</span>
-<span class="sd">       &gt;&gt;&gt; tv_transform</span>
-<span class="sd">       ImageClassification(</span>
-<span class="sd">           crop_size=[224]</span>
-<span class="sd">           resize_size=[256]</span>
-<span class="sd">           mean=[0.485, 0.456, 0.406]</span>
-<span class="sd">           std=[0.229, 0.224, 0.225]</span>
-<span class="sd">           interpolation=InterpolationMode.BILINEAR</span>
-<span class="sd">       )</span>
-<span class="sd">       &gt;&gt;&gt; norm = torchvision.transforms.Normalize(tv_transform.mean, tv_transform.std)</span>
-<span class="sd">       &gt;&gt;&gt; model = po.models.DeepNetFeatures(tv_model, &quot;layer2&quot;, norm)</span>
-<span class="sd">       &gt;&gt;&gt; # this model requires an RGB input (with 3 elements in the channel</span>
-<span class="sd">       &gt;&gt;&gt; # dimension), and expects it to have a certain height and width.</span>
-<span class="sd">       &gt;&gt;&gt; img = po.process.center_crop(</span>
-<span class="sd">       ...     po.data.einstein(as_gray=False), tv_transform.crop_size[0]</span>
-<span class="sd">       ... )</span>
-<span class="sd">       &gt;&gt;&gt; img.shape</span>
-<span class="sd">       torch.Size([1, 3, 224, 224])</span>
-<span class="sd">       &gt;&gt;&gt; model(img).shape</span>
-<span class="sd">       torch.Size([1, 401408])</span>
+<span class="sd">      &gt;&gt;&gt; import plenoptic as po</span>
+<span class="sd">      &gt;&gt;&gt; import torchvision</span>
+<span class="sd">      &gt;&gt;&gt; weights = torchvision.models.ResNet50_Weights.IMAGENET1K_V1</span>
+<span class="sd">      &gt;&gt;&gt; # Many deep nets, including ResNet50, have different behavior in training</span>
+<span class="sd">      &gt;&gt;&gt; # and evaluation mode; we want evaluation behavior. See Notes for details.</span>
+<span class="sd">      &gt;&gt;&gt; tv_model = torchvision.models.resnet50(weights=weights).eval()</span>
+<span class="sd">      &gt;&gt;&gt; # This model&#39;s transform consists of resizing, cropping, and normalizing.</span>
+<span class="sd">      &gt;&gt;&gt; # We recommend only including the normalizing in the transform.</span>
+<span class="sd">      &gt;&gt;&gt; tv_transform = weights.transforms()</span>
+<span class="sd">      &gt;&gt;&gt; tv_transform</span>
+<span class="sd">      ImageClassification(</span>
+<span class="sd">          crop_size=[224]</span>
+<span class="sd">          resize_size=[256]</span>
+<span class="sd">          mean=[0.485, 0.456, 0.406]</span>
+<span class="sd">          std=[0.229, 0.224, 0.225]</span>
+<span class="sd">          interpolation=InterpolationMode.BILINEAR</span>
+<span class="sd">      )</span>
+<span class="sd">      &gt;&gt;&gt; norm = torchvision.transforms.Normalize(tv_transform.mean, tv_transform.std)</span>
+<span class="sd">      &gt;&gt;&gt; model = po.models.DeepNetFeatures(tv_model, &quot;layer2&quot;, norm)</span>
+<span class="sd">      &gt;&gt;&gt; # this model requires an RGB input (with 3 elements in the channel</span>
+<span class="sd">      &gt;&gt;&gt; # dimension), and expects it to have a certain height and width.</span>
+<span class="sd">      &gt;&gt;&gt; img = po.process.center_crop(</span>
+<span class="sd">      ...     po.data.einstein(as_gray=False), tv_transform.crop_size[0]</span>
+<span class="sd">      ... )</span>
+<span class="sd">      &gt;&gt;&gt; img.shape</span>
+<span class="sd">      torch.Size([1, 3, 224, 224])</span>
+<span class="sd">      &gt;&gt;&gt; model(img).shape</span>
+<span class="sd">      torch.Size([1, 401408])</span>
 
 <span class="sd">    Before using the model with plenoptic&#39;s synthesis objects, we must remove the</span>
 <span class="sd">    gradients with respect to the model parameters, since the model is now fixed. We</span>
@@ -698,14 +698,14 @@
 <span class="sd">    elements in the representations of all single-layer models.</span>
 
 <span class="sd">    .. plot::</span>
-<span class="sd">       :context: close-figs</span>
+<span class="sd">      :context: close-figs</span>
 
-<span class="sd">       &gt;&gt;&gt; model = po.models.DeepNetFeatures(tv_model, [&quot;layer4&quot;], norm)</span>
-<span class="sd">       &gt;&gt;&gt; model(img).shape</span>
-<span class="sd">       torch.Size([1, 100352])</span>
-<span class="sd">       &gt;&gt;&gt; model = po.models.DeepNetFeatures(tv_model, [&quot;layer2&quot;, &quot;layer4&quot;], norm)</span>
-<span class="sd">       &gt;&gt;&gt; model(img).shape</span>
-<span class="sd">       torch.Size([1, 501760])</span>
+<span class="sd">      &gt;&gt;&gt; model = po.models.DeepNetFeatures(tv_model, [&quot;layer4&quot;], norm)</span>
+<span class="sd">      &gt;&gt;&gt; model(img).shape</span>
+<span class="sd">      torch.Size([1, 100352])</span>
+<span class="sd">      &gt;&gt;&gt; model = po.models.DeepNetFeatures(tv_model, [&quot;layer2&quot;, &quot;layer4&quot;], norm)</span>
+<span class="sd">      &gt;&gt;&gt; model(img).shape</span>
+<span class="sd">      torch.Size([1, 501760])</span>
 
 <span class="sd">    The order of elements in ``return_nodes`` does not matter: the outputs are always</span>
 <span class="sd">    returned based on their order in ``model``.</span>
@@ -725,9 +725,9 @@
 <span class="sd">    Visualize model representation with :meth:`plot_representation`:</span>
 
 <span class="sd">    .. plot::</span>
-<span class="sd">       :context: close-figs</span>
+<span class="sd">      :context: close-figs</span>
 
-<span class="sd">       &gt;&gt;&gt; fig, axes = model.plot_representation(model(img))</span>
+<span class="sd">      &gt;&gt;&gt; fig, axes = model.plot_representation(model(img))</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
