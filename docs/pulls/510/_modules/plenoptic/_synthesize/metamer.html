@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>plenoptic._synthesize.metamer &#8212; plenoptic 2.1.3.dev72 documentation</title>
+    <title>plenoptic._synthesize.metamer &#8212; plenoptic 2.1.3.dev111 documentation</title>
   
   
   
@@ -25,8 +25,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -38,12 +38,12 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9ae6f342" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=43875b93"></script>
+    <script src="../../../_static/documentation_options.js?v=e4dd42ba"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/plenoptic/_synthesize/metamer';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.plenoptic.org/docs/branch/main/_static/version_switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.1.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -142,8 +142,8 @@
       
     
     
-    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev72 documentation - Home"/>
-    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev72 documentation - Home"/>
+    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev111 documentation - Home"/>
+    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev111 documentation - Home"/>
   
   
 </a></div>
@@ -576,6 +576,12 @@
 <span class="sd">    penalty_lambda</span>
 <span class="sd">        Weight of the penalty term. Must be non-negative.</span>
 
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    If :attr:`model`, :attr:`loss_function`, and/or :attr:`penalty_function`</span>
+<span class="sd">    have a ``to`` method (most likely, that means they are :class:`torch.nn.Module`</span>
+<span class="sd">    objects), we move them between devices / dtypes when :meth:`to` is called.</span>
+
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    .. [1] J Portilla and E P Simoncelli. A Parametric Texture Model</span>
@@ -650,10 +656,6 @@
 <span class="sd">      &gt;&gt;&gt; met.synthesize(50)</span>
 <span class="sd">      &gt;&gt;&gt; example_figure(met)</span>
 <span class="sd">      &lt;Figure size ...&gt;</span>
-
-<span class="sd">    Note that both :attr:`loss_function` and :attr:`penalty_function` can be</span>
-<span class="sd">    :class:`torch.nn.Module` objects, in which case we can move them between devices</span>
-<span class="sd">    and dtypes. See :meth:`to` for more.</span>
 
 <span class="sd">    Change the contribution of the penalty to the objective function.</span>
 <span class="sd">    :attr:`penalty_lambda` must be a non-negative scalar.</span>
@@ -1529,50 +1531,7 @@
 
 <span class="sd">        If :attr:`loss_function` and/or :attr:`penalty_function` have ``to`` methods</span>
 <span class="sd">        (most likely, that means they are :class:`torch.nn.Module` objects), they will</span>
-<span class="sd">        also be moved over. Below, we construct a (somewhat contrived) example where our</span>
-<span class="sd">        penalty uses :class:`~plenoptic.models.Gaussian` to encourage the metamer to</span>
-<span class="sd">        have similar low frequency information to a different image, and demonstrate the</span>
-<span class="sd">        difference between the functional and object-based versions:</span>
-
-<span class="sd">        &gt;&gt;&gt; gauss = po.models.Gaussian(31).eval()</span>
-<span class="sd">        &gt;&gt;&gt; po.remove_grad(gauss)</span>
-<span class="sd">        &gt;&gt;&gt; penalty_target = gauss(po.data.curie())</span>
-<span class="sd">        &gt;&gt;&gt; def penalty(x):</span>
-<span class="sd">        ...     return po.loss.mse(gauss(x), penalty_target)</span>
-<span class="sd">        &gt;&gt;&gt; img = po.data.einstein()</span>
-<span class="sd">        &gt;&gt;&gt; model = po.models.LuminanceGainControl(31, pretrained=True).eval()</span>
-<span class="sd">        &gt;&gt;&gt; po.remove_grad(model)</span>
-<span class="sd">        &gt;&gt;&gt; met = po.Metamer(img, model, penalty_function=penalty)</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0976)</span>
-<span class="sd">        &gt;&gt;&gt; # With functions, we have to manually move any related torch modules.</span>
-<span class="sd">        &gt;&gt;&gt; met.to(torch.float64)</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        Traceback (most recent call last):</span>
-<span class="sd">        RuntimeError: expected scalar type Double but found Float</span>
-<span class="sd">        &gt;&gt;&gt; gauss.to(torch.float64)</span>
-<span class="sd">        Gaussian()</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0976, dtype=torch.float64)</span>
-<span class="sd">        &gt;&gt;&gt; # But with a Module, met.to method will handle this for us</span>
-<span class="sd">        &gt;&gt;&gt; class Penalty(torch.nn.Module):</span>
-<span class="sd">        ...     def __init__(self):</span>
-<span class="sd">        ...         super().__init__()</span>
-<span class="sd">        ...         self.model = po.models.Gaussian(31).eval()</span>
-<span class="sd">        ...         po.remove_grad(self.model)</span>
-<span class="sd">        ...         self.register_buffer(&quot;penalty_target&quot;, self.model(po.data.curie()))</span>
-<span class="sd">        ...</span>
-<span class="sd">        ...     def forward(self, x):</span>
-<span class="sd">        ...         return po.loss.mse(self.model(x), self.penalty_target)</span>
-<span class="sd">        &gt;&gt;&gt; img = po.data.einstein()</span>
-<span class="sd">        &gt;&gt;&gt; model = po.models.LuminanceGainControl(31, pretrained=True).eval()</span>
-<span class="sd">        &gt;&gt;&gt; po.remove_grad(model)</span>
-<span class="sd">        &gt;&gt;&gt; met = po.Metamer(img, model, penalty_function=Penalty())</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0976)</span>
-<span class="sd">        &gt;&gt;&gt; met.to(torch.float64)</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0976, dtype=torch.float64)</span>
+<span class="sd">        also be moved over.</span>
 <span class="sd">        &quot;&quot;&quot;</span>  <span class="c1"># numpydoc ignore=PR01,PR02</span>
         <span class="n">attrs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;_image&quot;</span><span class="p">,</span> <span class="s2">&quot;_target_representation&quot;</span><span class="p">,</span> <span class="s2">&quot;_metamer&quot;</span><span class="p">,</span> <span class="s2">&quot;_saved_metamer&quot;</span><span class="p">]</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -2046,6 +2005,12 @@
 <span class="sd">          to all of them at the end.</span>
 
 <span class="sd">        (see :ref:`Metamer tutorial &lt;metamer-nb&gt;` for more details).</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    If :attr:`model`, :attr:`loss_function`, and/or :attr:`penalty_function`</span>
+<span class="sd">    have a ``to`` method (most likely, that means they are :class:`torch.nn.Module`</span>
+<span class="sd">    objects), we move them between devices / dtypes when :meth:`to` is called.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -2637,48 +2602,7 @@
 
 <span class="sd">        If :attr:`loss_function` and/or :attr:`penalty_function` have ``to`` methods</span>
 <span class="sd">        (most likely, that means they are :class:`torch.nn.Module` objects), they will</span>
-<span class="sd">        also be moved over. Below, we construct a (somewhat contrived) example where our</span>
-<span class="sd">        penalty uses :class:`~plenoptic.models.Gaussian` to encourage the metamer to</span>
-<span class="sd">        have similar low frequency information to a different image, and demonstrate the</span>
-<span class="sd">        difference between the functional and object-based versions:</span>
-
-<span class="sd">        &gt;&gt;&gt; gauss = po.models.Gaussian(31).eval()</span>
-<span class="sd">        &gt;&gt;&gt; po.remove_grad(gauss)</span>
-<span class="sd">        &gt;&gt;&gt; penalty_target = gauss(po.data.curie())</span>
-<span class="sd">        &gt;&gt;&gt; def penalty(x):</span>
-<span class="sd">        ...     return po.loss.mse(gauss(x), penalty_target)</span>
-<span class="sd">        &gt;&gt;&gt; img = po.data.reptile_skin()</span>
-<span class="sd">        &gt;&gt;&gt; model = po.models.PortillaSimoncelli(img.shape[-2:])</span>
-<span class="sd">        &gt;&gt;&gt; met = po.MetamerCTF(img, model, penalty_function=penalty)</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0995)</span>
-<span class="sd">        &gt;&gt;&gt; # With functions, we have to manually move any related torch modules.</span>
-<span class="sd">        &gt;&gt;&gt; met.to(torch.float64)</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        Traceback (most recent call last):</span>
-<span class="sd">        RuntimeError: expected scalar type Double but found Float</span>
-<span class="sd">        &gt;&gt;&gt; gauss.to(torch.float64)</span>
-<span class="sd">        Gaussian()</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0995, dtype=torch.float64)</span>
-<span class="sd">        &gt;&gt;&gt; # But with a Module, met.to method will handle this for us</span>
-<span class="sd">        &gt;&gt;&gt; class Penalty(torch.nn.Module):</span>
-<span class="sd">        ...     def __init__(self):</span>
-<span class="sd">        ...         super().__init__()</span>
-<span class="sd">        ...         self.model = po.models.Gaussian(31).eval()</span>
-<span class="sd">        ...         po.remove_grad(self.model)</span>
-<span class="sd">        ...         self.register_buffer(&quot;penalty_target&quot;, self.model(po.data.curie()))</span>
-<span class="sd">        ...</span>
-<span class="sd">        ...     def forward(self, x):</span>
-<span class="sd">        ...         return po.loss.mse(self.model(x), self.penalty_target)</span>
-<span class="sd">        &gt;&gt;&gt; img = po.data.reptile_skin()</span>
-<span class="sd">        &gt;&gt;&gt; model = po.models.PortillaSimoncelli(img.shape[-2:])</span>
-<span class="sd">        &gt;&gt;&gt; met = po.MetamerCTF(img, model, penalty_function=Penalty())</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0995)</span>
-<span class="sd">        &gt;&gt;&gt; met.to(torch.float64)</span>
-<span class="sd">        &gt;&gt;&gt; met.penalty_function(met.image)</span>
-<span class="sd">        tensor(0.0995, dtype=torch.float64)</span>
+<span class="sd">        also be moved over.</span>
 <span class="sd">        &quot;&quot;&quot;</span>  <span class="c1"># numpydoc ignore=PR01,PR02</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="c1"># if synthesize has been called at least once and we have not finished moving</span>
@@ -2954,8 +2878,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -2988,7 +2912,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
