@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>plenoptic._synthesize.metamer &#8212; plenoptic 2.1.3.dev90 documentation</title>
+    <title>plenoptic._synthesize.metamer &#8212; plenoptic 2.1.3.dev115 documentation</title>
   
   
   
@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=c14a3c9b"></script>
+    <script src="../../../_static/documentation_options.js?v=18ac581d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -142,8 +142,8 @@
       
     
     
-    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev90 documentation - Home"/>
-    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev90 documentation - Home"/>
+    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev115 documentation - Home"/>
+    <img src="../../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev115 documentation - Home"/>
   
   
 </a></div>
@@ -515,6 +515,7 @@
 <span class="sd">effect on a model&#39;s output, also known as their invariances.</span>
 <span class="sd">&quot;&quot;&quot;</span>  <span class="c1"># numpydoc ignore=EX01</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
@@ -574,6 +575,12 @@
 <span class="sd">        documentation for details and examples.</span>
 <span class="sd">    penalty_lambda</span>
 <span class="sd">        Weight of the penalty term. Must be non-negative.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    If :attr:`model`, :attr:`loss_function`, and/or :attr:`penalty_function`</span>
+<span class="sd">    have a ``to`` method (most likely, that means they are :class:`torch.nn.Module`</span>
+<span class="sd">    objects), we move them between devices / dtypes when :meth:`to` is called.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -1463,6 +1470,10 @@
 <span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Move and/or cast the parameters and buffers.</span>
 
+<span class="sd">        .. versionchanged:: 2.1.3</span>
+<span class="sd">           No longer warns when unable to call model.to, to match</span>
+<span class="sd">           :class:`~plenoptic.MADCompetition` behavior.</span>
+
 <span class="sd">        This can be called as</span>
 
 <span class="sd">        .. code:: python</span>
@@ -1517,15 +1528,21 @@
 <span class="sd">        torch.float64</span>
 <span class="sd">        &gt;&gt;&gt; met.model(met.image).dtype</span>
 <span class="sd">        torch.float64</span>
+
+<span class="sd">        If :attr:`loss_function` and/or :attr:`penalty_function` have ``to`` methods</span>
+<span class="sd">        (most likely, that means they are :class:`torch.nn.Module` objects), they will</span>
+<span class="sd">        also be moved over.</span>
 <span class="sd">        &quot;&quot;&quot;</span>  <span class="c1"># numpydoc ignore=PR01,PR02</span>
         <span class="n">attrs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;_image&quot;</span><span class="p">,</span> <span class="s2">&quot;_target_representation&quot;</span><span class="p">,</span> <span class="s2">&quot;_metamer&quot;</span><span class="p">,</span> <span class="s2">&quot;_saved_metamer&quot;</span><span class="p">]</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="c1"># try to call .to() on model. this should work, but it might fail if e.g., this</span>
         <span class="c1"># a custom model that doesn&#39;t inherit torch.nn.Module</span>
-        <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">AttributeError</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;Unable to call model.to(), so we leave it as is.&quot;</span><span class="p">)</span></div>
+        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">AttributeError</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_loss_function</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loss_function</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">AttributeError</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_penalty_function</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_penalty_function</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Metamer.load">
@@ -1988,6 +2005,12 @@
 <span class="sd">          to all of them at the end.</span>
 
 <span class="sd">        (see :ref:`Metamer tutorial &lt;metamer-nb&gt;` for more details).</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    If :attr:`model`, :attr:`loss_function`, and/or :attr:`penalty_function`</span>
+<span class="sd">    have a ``to`` method (most likely, that means they are :class:`torch.nn.Module`</span>
+<span class="sd">    objects), we move them between devices / dtypes when :meth:`to` is called.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -2576,6 +2599,10 @@
 <span class="sd">        torch.float64</span>
 <span class="sd">        &gt;&gt;&gt; met.model(met.image).dtype</span>
 <span class="sd">        torch.float64</span>
+
+<span class="sd">        If :attr:`loss_function` and/or :attr:`penalty_function` have ``to`` methods</span>
+<span class="sd">        (most likely, that means they are :class:`torch.nn.Module` objects), they will</span>
+<span class="sd">        also be moved over.</span>
 <span class="sd">        &quot;&quot;&quot;</span>  <span class="c1"># numpydoc ignore=PR01,PR02</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="c1"># if synthesize has been called at least once and we have not finished moving</span>

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>plenoptic.loss &#8212; plenoptic 2.1.3.dev90 documentation</title>
+    <title>plenoptic.loss &#8212; plenoptic 2.1.3.dev115 documentation</title>
   
   
   
@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=c14a3c9b"></script>
+    <script src="../../_static/documentation_options.js?v=18ac581d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -142,8 +142,8 @@
       
     
     
-    <img src="../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev90 documentation - Home"/>
-    <img src="../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev90 documentation - Home"/>
+    <img src="../../_static/Plenoptic_Logo_CMYK_Full_Wide.svg" class="logo__image only-light" alt="plenoptic 2.1.3.dev115 documentation - Home"/>
+    <img src="../../_static/Plenoptic_Logo_CMYK_Full_DarkMode_Wide.svg" class="logo__image only-dark pst-js-only" alt="plenoptic 2.1.3.dev115 documentation - Home"/>
   
   
 </a></div>
@@ -730,7 +730,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_groupwise_l2_norm_weights</span><span class="p">(</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span>
     <span class="n">image</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
-    <span class="n">reweighting_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reweighting_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Compute groupwise L2 norm, as a tensor for reweighting.</span>
@@ -792,6 +792,10 @@
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="n">reweighting_dict</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">reweighting_dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">reweighting_dict</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">k</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">reweighting_dict</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">rep</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">convert_to_dict</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">image</span><span class="p">))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rep</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">):</span>
@@ -818,13 +822,13 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">groupwise_relative_l2_norm_factory</span><span class="p">(</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span>
     <span class="n">image</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
-    <span class="n">reweighting_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reweighting_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">],</span> <span class="n">Tensor</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Create loss function that computes groupwise relative L2 norm for synthesis.</span>
 
-<span class="sd">    This loss factory returns a callable which should make optimization easier when</span>
-<span class="sd">    used as the ``loss_function`` when initializing</span>
+<span class="sd">    This loss factory returns a callable :class:`torch.nn.Module` which should make</span>
+<span class="sd">    optimization easier when used as the ``loss_function`` when initializing</span>
 <span class="sd">    :class:`~plenoptic.Metamer` for synthesizing metamers. The</span>
 <span class="sd">    resulting loss function will normalize each group within the representation by the</span>
 <span class="sd">    L2 norm of that group on ``image``, which should be the target image for that</span>
@@ -858,7 +862,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    loss_func</span>
+<span class="sd">    groupwise_l2_loss</span>
 <span class="sd">        A callable to use as your loss function for metamer synthesis.</span>
 
 <span class="sd">    Raises</span>
@@ -947,10 +951,17 @@
     <span class="n">weights</span> <span class="o">=</span> <span class="n">_groupwise_l2_norm_weights</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">reweighting_dict</span><span class="p">)</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">convert_to_tensor</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>  <span class="c1"># numpydoc ignore=GL08</span>
-        <span class="k">return</span> <span class="n">l2_norm</span><span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">x</span><span class="p">,</span> <span class="n">weights</span> <span class="o">*</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">GroupwiseL2Loss</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+        <span class="c1"># numpydoc ignore=GL08</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">register_buffer</span><span class="p">(</span><span class="s2">&quot;weights&quot;</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">loss</span></div>
+        <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
+            <span class="c1"># numpydoc ignore=GL08</span>
+            <span class="k">return</span> <span class="n">l2_norm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">*</span> <span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">*</span> <span class="n">y</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">GroupwiseL2Loss</span><span class="p">()</span></div>
 
 
 
@@ -959,17 +970,17 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">portilla_simoncelli_loss_factory</span><span class="p">(</span>
     <span class="n">model</span><span class="p">:</span> <span class="s2">&quot;PortillaSimoncelli&quot;</span><span class="p">,</span>
     <span class="n">image</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
-    <span class="n">reweighting_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reweighting_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">],</span> <span class="n">Tensor</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Create the loss function required for ``PortillaSimoncelli`` metamer synthesis.</span>
 
-<span class="sd">    This loss factory returns a callable which should be used as the ``loss_function``</span>
-<span class="sd">    when initializing :class:`~plenoptic.Metamer` for synthesizing</span>
-<span class="sd">    metamers with the</span>
-<span class="sd">    :class:`~plenoptic.models.PortillaSimoncelli` model. It</span>
-<span class="sd">    zeroes the model&#39;s representation of the images&#39; min/max pixel values and increases</span>
-<span class="sd">    the weight on the variance of the highpass residuals before computing the L2-norm.</span>
+<span class="sd">    This loss factory returns a callable :class:`torch.nn.Module` which should be used</span>
+<span class="sd">    as the ``loss_function`` when initializing :class:`~plenoptic.Metamer` for</span>
+<span class="sd">    synthesizing metamers with the :class:`~plenoptic.models.PortillaSimoncelli` model.</span>
+<span class="sd">    It zeroes the model&#39;s representation of the images&#39; min/max pixel values and</span>
+<span class="sd">    increases the weight on the variance of the highpass residuals before computing the</span>
+<span class="sd">    L2-norm.</span>
 
 <span class="sd">    The optional ``reweighting_dict`` argument allows users to tweak the weights. If not</span>
 <span class="sd">    ``None``, keys should be a subset of those found in the output of</span>
@@ -996,7 +1007,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    loss_func</span>
+<span class="sd">    portilla_simoncelli_loss</span>
 <span class="sd">        A callable to use as your loss function for ``PortillaSimoncelli`` metamer</span>
 <span class="sd">        synthesis.</span>
 
@@ -1053,9 +1064,7 @@
 <span class="sd">    &gt;&gt;&gt; img2 = torch.rand_like(img)</span>
 <span class="sd">    &gt;&gt;&gt; model = po.models.PortillaSimoncelli(img.shape[-2:])</span>
 <span class="sd">    &gt;&gt;&gt; rep = model.convert_to_dict(model(img))</span>
-<span class="sd">    &gt;&gt;&gt; pixel_stats = torch.as_tensor([10, 10, 10, 10, 0, 0])</span>
-<span class="sd">    &gt;&gt;&gt; pixel_stats = pixel_stats * torch.ones_like(rep[&quot;pixel_statistics&quot;])</span>
-<span class="sd">    &gt;&gt;&gt; reweighting_dict = {&quot;pixel_statistics&quot;: pixel_stats}</span>
+<span class="sd">    &gt;&gt;&gt; reweighting_dict = {&quot;pixel_statistics&quot;: [10, 10, 10, 10, 0, 0]}</span>
 <span class="sd">    &gt;&gt;&gt; loss = po.loss.portilla_simoncelli_loss_factory(model, img, reweighting_dict)</span>
 <span class="sd">    &gt;&gt;&gt; loss(model(img), model(img2))</span>
 <span class="sd">    tensor(35.1118)</span>
@@ -1076,6 +1085,10 @@
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="n">reweighting_dict</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">reweighting_dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">reweighting_dict</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">k</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">reweighting_dict</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">convert_to_dict</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">image</span><span class="p">)))</span>
     <span class="c1"># do this before adding defaults for pixel_stats and var_highpass_residual</span>
     <span class="k">if</span> <span class="n">extra_keys</span> <span class="o">:=</span> <span class="nb">set</span><span class="p">(</span><span class="n">reweighting_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
@@ -1120,10 +1133,17 @@
         <span class="n">weights</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*=</span> <span class="n">reweighting_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">convert_to_tensor</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>  <span class="c1"># numpydoc ignore=GL08</span>
-        <span class="k">return</span> <span class="n">l2_norm</span><span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">x</span><span class="p">,</span> <span class="n">weights</span> <span class="o">*</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">PortillaSimoncelliLoss</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+        <span class="c1"># numpydoc ignore=GL08</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">register_buffer</span><span class="p">(</span><span class="s2">&quot;weights&quot;</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">loss</span></div>
+        <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
+            <span class="c1"># numpydoc ignore=GL08</span>
+            <span class="k">return</span> <span class="n">l2_norm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">*</span> <span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">*</span> <span class="n">y</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">PortillaSimoncelliLoss</span><span class="p">()</span></div>
 
 </pre></div>
 
